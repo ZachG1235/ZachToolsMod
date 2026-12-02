@@ -327,6 +327,64 @@ def RemoveDriveSizeUpdater(drive_letter : str):
 
     return total_removing
 
+def AddDisableVBSScript(drive_letter : str):
+    if not constants.ADD_VBS_SCRIPTS:
+        print("Adding VBS disabling scripts are disabled")
+        return 0
+
+    extras_path = Path(drive_letter + ":" + constants.EXTRAS_PATH)
+    ps1_destination_path = Path(drive_letter + ":" + constants.ZOOLS_VBS_PS1_DESTINATION_PATH)
+    ps1_destination_path.mkdir(parents=True, exist_ok=True)
+    if extras_path.is_dir():
+        # move over bat script
+        source_bat_file = os.getcwd() + "\\" + constants.SOURCE_TOOL_PATH + "\\" + constants.ZOOLS_VBS_DISABLE_BAT_FILENAME
+        source_ps1_file = os.getcwd() + "\\" + constants.SOURCE_TOOL_PATH + "\\" + constants.ZOOLS_VBS_DISABLE_PS1_FILENAME
+        source_lock_bat_file = os.getcwd() + "\\" + constants.SOURCE_TOOL_PATH + "\\" + constants.ZOOLS_VBS_LOCK_BAT_FILENAME
+
+        if (extras_path / constants.ZOOLS_VBS_DISABLE_BAT_FILENAME).is_file():
+            shutil.copy2(source_bat_file, extras_path)
+            shutil.copy2(source_ps1_file, ps1_destination_path)
+            shutil.copy2(source_lock_bat_file, extras_path)
+            print(f"Re-copied VBS Disable/Lock .bat and .ps1 files on drive letter {drive_letter}.")
+        else:
+            shutil.copy2(source_bat_file, extras_path)
+            shutil.copy2(source_ps1_file, ps1_destination_path)
+            shutil.copy2(source_lock_bat_file, extras_path)
+            print(f"Successfully added VBS Disable/Lock .bat and .ps1 files on drive letter {drive_letter}.")
+        return 3
+
+def RemoveDisableVBSScript(drive_letter : str):
+    extras_path = Path(drive_letter + ":" + constants.EXTRAS_PATH)
+    ps1_destination_path = Path(drive_letter + ":" + constants.ZOOLS_VBS_PS1_DESTINATION_PATH)
+    ps1_destination_path.mkdir(parents=True, exist_ok=True)
+
+    total_removing = 0
+    # if the file exists, remove it.
+    bat_file = extras_path / constants.ZOOLS_VBS_DISABLE_BAT_FILENAME
+    if bat_file.exists():
+        bat_file.unlink()
+        total_removing += 1
+    else:
+        print(f"There was a problem finding the VBS Disable .bat file at {bat_file}")
+
+    lock_bat_file = extras_path / constants.ZOOLS_VBS_LOCK_BAT_FILENAME
+    if lock_bat_file.exists():
+        lock_bat_file.unlink()
+        total_removing += 1
+    else:
+        print(f"There was a problem finding the VBS Lock .bat file at {lock_bat_file}")
+
+    ps1_file = Path(drive_letter + ":" + constants.ZOOLS_VBS_PS1_DESTINATION_PATH) / constants.ZOOLS_VBS_DISABLE_PS1_FILENAME
+    if ps1_file.exists():
+        ps1_file.unlink()
+        total_removing += 1
+    else:
+        print(f"There was a problem finding the VBS .ps1 file at {ps1_file}")
+
+    return total_removing
+
+
+
 def RemoveUpdates(drive):
     operation_start = time.perf_counter()
     total_modifications = 0
@@ -338,6 +396,7 @@ def RemoveUpdates(drive):
     total_modifications += RemoveNoteTemplateScript(drive[0])
     total_modifications += RemoveNoteTemplateGUIScript(drive[0])
     total_modifications += RemoveDriveSizeUpdater(drive[0])
+    total_modifications += RemoveDisableVBSScript(drive[0])
 
     print(f"Operations took {time.perf_counter() - operation_start:.3f} seconds")
     print(f"= Removed {total_modifications} total updates to {drive[1]} on {drive[0]}.")
@@ -354,6 +413,7 @@ def PerformUpdate(drive):
     total_modifications += AddNoteTemplateScript(drive[0])
     total_modifications += AddNoteTemplateGUIScript(drive[0])
     total_modifications += AddDriveSizeUpdater(drive[0])
+    total_modifications += AddDisableVBSScript(drive[0])
 
     print(f"Operations took {time.perf_counter() - operation_start:.3f} seconds")
     print(f"= Made {total_modifications} total modifications to {drive[1]}!!!")

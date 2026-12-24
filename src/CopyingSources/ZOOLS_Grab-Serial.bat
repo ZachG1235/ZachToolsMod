@@ -25,4 +25,11 @@ Write-Host "Enclosure S/N : $(Clean ($enc.SerialNumber | Select-Object -First 1)
 Write-Host "System UUID   : $($csp.UUID)"
 Write-Host ""
 Write-Host "Disks:"
-Get-PhysicalDisk | Format-Table FriendlyName, BusType, MediaType, SerialNumber -AutoSize | Out-String | Write-Host
+$bus   = @{ 3='ATA'; 7='USB'; 8='RAID'; 10='SAS'; 11='SATA'; 12='SD'; 17='NVMe' }
+$media = @{ 0='Unspecified'; 3='HDD'; 4='SSD'; 5='SCM' }
+
+Get-CimInstance -Namespace root/Microsoft/Windows/Storage -ClassName MSFT_PhysicalDisk |
+    Format-Table FriendlyName,
+        @{n='BusType';   e={ $bus[[int]$_.BusType] }},
+        @{n='MediaType'; e={ $media[[int]$_.MediaType] }},
+        SerialNumber -AutoSize | Out-String | Write-Host

@@ -11,7 +11,7 @@ if (-not (Test-Path -LiteralPath $inputFile -PathType Leaf))
     #exit 1
 
     # just make the notes!
-    New-Item -Path "C:\DDRTools\log" -Name "persist.log" -ItemType File
+    New-Item -Path $inputFile -ItemType File -Force | Out-Null
 }
 
 

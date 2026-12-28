@@ -50,7 +50,7 @@ MODIFY_RAT_PATH = [
 ADD_NOTE_TEMPLATE_SCRIPT = False
 ADD_NOTE_TEMPLATE_GUI_SCRIPT = True
 ADD_UPDATE_DRIVE_SCRIPT = True
-ADD_VBS_SCRIPTS = True
+ADD_VBS_SCRIPTS = False
 
 # NUMBERS
 #DDRTOOLS_DAYS_SINCE_UPDATED_GOOD = 0  # 0 - 1,    Good
@@ -67,7 +67,7 @@ REFRESH_DRIVE_LIST_TIMEOUT_MILLISECONDS = 8000
 # KEYS
 ZKEY_LAST_DATE_UPDATED = "last_date_updated"
 ZKEY_LAST_DATE_UPDATED_VERSION = "last_date_updated_version"
-CURRENT_VERSION = "1.4.0"
+CURRENT_VERSION = "2.0.0"
 
 
 
@@ -92,7 +92,13 @@ GUI_THEME_COLORS = {
         "LeftPanelBG" : "#d9c5ff",
         "LeftPanelButtonBG" : "#9f9bd9",
         "MainPanelButton": "#B1B0FF"
-    }
+    },
+    "Green": {
+        "HeaderBG": "#9bd99e",
+        "LeftPanelBG" : "#c5ffcd",
+        "LeftPanelButtonBG" : "#9bd99e",
+        "MainPanelButton": "#B0FFB4"
+    },
 }
 
 # VERSION NAMES
@@ -124,7 +130,19 @@ VERSION_NAMING_SCHEMES = {
             "8" : "Birdhouse",
             "9" : "Ball",
     },
-    "2": {}
+    "2": {
+        "NAME": "Green",  # words that are about weather
+            "0" : "Thunder",
+            "1" : "Monsoon",
+            "2" : "Flood",
+            "3" : "Hail",
+            "4" : "Shower",
+            "5" : "Snow",
+            "6" : "Sleet",
+            "7" : "Slush",
+            "8" : "Sprinkle",
+            "9" : "Downpour",
+    }
 }
 
 # DEBUG CONSTANTS

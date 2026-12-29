@@ -221,15 +221,18 @@ def AddNoteTemplateGUIScript(drive_letter : str):
         # move over bat script
         source_bat_file = os.getcwd() + "\\" + constants.SOURCE_TOOL_PATH + "\\" + constants.ZOOLS_NOTES_TEMPLATE_BAT_GUI_FILENAME
         source_ps1_file = os.getcwd() + "\\" + constants.SOURCE_TOOL_PATH + "\\" + constants.ZOOLS_NOTES_TEMPLATE_PS1_GUI_FILENAME
+        source_ico_file = os.getcwd() + "\\" + constants.SOURCE_TOOL_PATH + "\\" + constants.ZOOLS_NOTES_TEMPLATE_ICO_GUI_FILENAME
         if (extras_path / constants.ZOOLS_NOTES_TEMPLATE_BAT_GUI_FILENAME).is_file():
             shutil.copy2(source_bat_file, extras_path)
             shutil.copy2(source_ps1_file, ps1_destination_path)
-            print(f"Re-copied Note Template GUI .bat and .ps1 files on drive letter {drive_letter}.")
+            shutil.copy2(source_ico_file, ps1_destination_path)
+            print(f"Re-copied Note Template GUI .bat, .ps1, and .ico files on drive letter {drive_letter}.")
         else:
             shutil.copy2(source_bat_file, extras_path)
             shutil.copy2(source_ps1_file, ps1_destination_path)
-            print(f"Successfully added Note Template GUI .bat and .ps1 on drive letter {drive_letter}.")
-        return 2
+            shutil.copy2(source_ico_file, ps1_destination_path)
+            print(f"Successfully added Note Template GUI .bat, .ps1, and .ico on drive letter {drive_letter}.")
+        return 3
 
 def RemoveNoteTemplateGUIScript(drive_letter : str):
     extras_path = Path(drive_letter + ":" + constants.EXTRAS_PATH)
@@ -250,7 +253,14 @@ def RemoveNoteTemplateGUIScript(drive_letter : str):
         ps1_file.unlink()
         total_removing += 1
     else:
-        print(f"There was a problem finding the notes template gui bat file at {ps1_file}")
+        print(f"There was a problem finding the notes template gui ps1 file at {ps1_file}")
+
+    ico_file = Path(drive_letter + ":" + constants.ZOOLS_NOTE_TEMPLATE_PATH) / constants.ZOOLS_NOTES_TEMPLATE_ICO_GUI_FILENAME
+    if ico_file.exists():
+        ico_file.unlink()
+        total_removing += 1
+    else:
+        print(f"There was a problem finding the notes template gui ico file at {ico_file}")
 
     return total_removing
 

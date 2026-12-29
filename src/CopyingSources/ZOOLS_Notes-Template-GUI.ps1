@@ -1,6 +1,18 @@
+$Host.UI.RawUI.WindowTitle = "Notes Template GUI Helper"
+Write-Host "Launching Notes Template GUI..."
+Write-Host ""
+Write-Host "Please keep this window open. Closing it will close the program." -ForegroundColor Yellow
+
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
+
+# Separate this window from PowerShell on the taskbar (must run before the form is shown)
+Add-Type -Namespace Win32 -Name Taskbar -MemberDefinition @'
+[DllImport("shell32.dll")]
+public static extern int SetCurrentProcessExplicitAppUserModelID([MarshalAs(UnmanagedType.LPWStr)] string appId);
+'@
+[void][Win32.Taskbar]::SetCurrentProcessExplicitAppUserModelID("DDRZools.NotesTemplateGUI")
 
 $logDir    = "C:\DDRTools\log"
 $inputFile = Join-Path $logDir "persist.log"
@@ -24,7 +36,7 @@ $footBg = [System.Drawing.Color]::FromArgb(240, 242, 245)
 $deselectedColor = [System.Drawing.Color]::Gray
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Notes Template Maker"
+$form.Text = "Notes Template GUI"
 $screenHeight = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height
 $form.ClientSize = New-Object System.Drawing.Size(540, [Math]::Min(720, $screenHeight - 60))
 $form.MinimumSize = New-Object System.Drawing.Size(520, 400)
@@ -32,7 +44,13 @@ $form.StartPosition = "CenterScreen"
 $form.MaximizeBox = $false
 $form.BackColor = $paper
 $form.Font = New-Object System.Drawing.Font("Segoe UI", 10)
-$form.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon("$env:WINDIR\System32\msra.exe")
+# Custom icon: put notes.ico next to this script (falls back to the msra icon)
+$iconPath = Join-Path $PSScriptRoot "zools-notesgui.ico"
+if (Test-Path -LiteralPath $iconPath) {
+    $form.Icon = New-Object System.Drawing.Icon($iconPath)
+} else {
+    $form.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon("$env:WINDIR\System32\msra.exe")
+}
 
 # Scrolling body
 $body = New-Object System.Windows.Forms.Panel
@@ -219,9 +237,9 @@ try {
 
     $bytes = [Text.Encoding]::UTF8.GetBytes($originalText + $entry)
     [IO.File]::WriteAllText($inputFile, [Convert]::ToBase64String($bytes))
-    [void][System.Windows.Forms.MessageBox]::Show("Notes saved.", "Notes Template Maker")
+    [void][System.Windows.Forms.MessageBox]::Show("Notes saved.", "Notes Template GUI")
 }
 catch {
-    [void][System.Windows.Forms.MessageBox]::Show("Notes were not saved:`n$($_.Exception.Message)", "Notes Template Maker")
+    [void][System.Windows.Forms.MessageBox]::Show("Notes were not saved:`n$($_.Exception.Message)", "Notes Template GUI")
     exit 1
 }

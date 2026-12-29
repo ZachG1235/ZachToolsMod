@@ -18,7 +18,12 @@ echo Names in drives.txt: %NAMES%
 echo.
 echo Drives detected:
 
-for /f "usebackq tokens=1-3 delims=|" %%A in (`powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2 OR DriveType=3' | Where-Object { $_.VolumeName -and $_.DeviceID -ne $env:SystemDrive } | ForEach-Object { '{0}|{1}|{2}' -f $_.VolumeName, [math]::Round($_.FreeSpace/1GB,2), [math]::Round($_.Size/1GB,2) }"`) do call :check "%%A" "%%B" "%%C"
+set "FOUND="
+for /f "usebackq tokens=1-3 delims=|" %%A in (`powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2 OR DriveType=3' | Where-Object { $_.VolumeName -and $_.DeviceID -ne $env:SystemDrive -and $_.VolumeName -notmatch '^(ESP|DDRx_PE|DDRx_Multi|VTOYEFI)$' } | ForEach-Object { '{0}|{1}|{2}' -f $_.VolumeName, [math]::Round($_.FreeSpace/1GB,2), [math]::Round($_.Size/1GB,2) }"`) do (
+    set "FOUND=1"
+    call :check "%%A" "%%B" "%%C"
+)
+if not defined FOUND echo No drives detected.
 
 echo.
 echo Done.
